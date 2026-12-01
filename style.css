@@ -2147,3 +2147,492 @@ button:focus-visible,
 .notification-badge.hidden {
     display: none;
 }
+
+/* HERO IMAGE */
+
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 35px;
+}
+
+.hero-content {
+    flex: 1;
+}
+
+.hero-image {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    animation: floatImage 4s ease-in-out infinite;
+}
+
+.hero-image img {
+    width: 100%;
+    max-width: 520px;
+    height: 350px;
+    object-fit: cover;
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+}
+
+
+/* FLOATING ANIMATION */
+
+@keyframes floatImage {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+
+/* IMAGE GALLERY */
+
+.work-gallery {
+    padding: 65px 8%;
+    text-align: center;
+    background: #ffffff;
+}
+
+.work-gallery h2 {
+    color: #1e293b;
+    font-size: 30px;
+}
+
+.gallery-description {
+    color: #64748b;
+    margin: 12px 0 35px;
+}
+
+.work-gallery-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.work-gallery-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.07);
+    animation: fadeUp 1s ease both;
+    transition: transform 0.35s ease;
+}
+
+.work-gallery-card:hover {
+    transform: translateY(-10px);
+}
+
+.work-gallery-card img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+}
+
+.work-gallery-card:hover img {
+    transform: scale(1.08);
+}
+
+.work-gallery-card h3 {
+    color: #2563eb;
+    margin: 20px 10px 10px;
+}
+
+.work-gallery-card p {
+    color: #64748b;
+    padding: 0 15px 20px;
+}
+
+
+/* FADE ANIMATION */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* MOBILE VIEW */
+
+@media (max-width: 768px) {
+
+    .hero {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .hero-image img {
+        height: 250px;
+    }
+
+    .work-gallery-container {
+        grid-template-columns: 1fr;
+    }
+
+}
+/* Job Category Images */
+
+.category-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    transition: transform 0.4s ease;
+}
+
+/* Category Card Animation */
+
+.category-card {
+    overflow: hidden;
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
+
+/* Image Zoom Animation */
+
+.category-card:hover .category-image {
+    transform: scale(1.05);
+}
+
+/* Mobile Image Size */
+
+@media (max-width: 768px) {
+
+    .category-image {
+        height: 200px;
+    }
+
+}
+
+
+/* HOW IT WORKS - IMAGE DESIGN */
+
+.step-card {
+    overflow: hidden;
+    border-radius: 15px;
+    transition: transform 0.35s ease,
+                box-shadow 0.35s ease;
+}
+
+/* Step Images */
+
+.step-image {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    transition: transform 0.5s ease;
+}
+
+/* Card Hover Animation */
+
+.step-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+}
+
+/* Image Zoom Animation */
+
+.step-card:hover .step-image {
+    transform: scale(1.05);
+}
+
+/* Responsive Images */
+
+@media (max-width: 768px) {
+
+    .step-image {
+        height: 210px;
+    }
+
+}
+
+/* ABOUT PAGE */
+
+.about-hero {
+    background: #eef6ff;
+    text-align: center;
+    padding: 65px 20px;
+}
+
+.about-hero h1 {
+    color: #23458c;
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.about-hero p {
+    color: #64748b;
+    font-size: 18px;
+}
+
+
+/* ABOUT CONTENT */
+
+.about-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 65px 10%;
+}
+
+.about-text {
+    flex: 1;
+}
+
+.about-text h2 {
+    color: #23458c;
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+.about-text p {
+    color: #64748b;
+    line-height: 1.8;
+    margin-bottom: 15px;
+}
+
+.about-image {
+    flex: 1;
+    overflow: hidden;
+    border-radius: 15px;
+}
+
+.about-image img {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 15px;
+    transition: transform 0.5s ease;
+}
+
+.about-image:hover img {
+    transform: scale(1.06);
+}
+
+
+/* MISSION AND VISION */
+
+.mission-section {
+    background: #eef6ff;
+    text-align: center;
+    padding: 60px 8%;
+}
+
+.mission-section h2,
+.why-choose h2 {
+    font-size: 30px;
+    margin-bottom: 35px;
+    color: #1e293b;
+}
+
+.mission-container,
+.why-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.mission-card,
+.why-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.mission-card:hover,
+.why-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.mission-card h3,
+.why-card h3 {
+    color: #2563eb;
+    margin-bottom: 15px;
+}
+
+.mission-card p,
+.why-card p {
+    color: #64748b;
+    line-height: 1.7;
+}
+
+
+/* WHY CHOOSE WORKCONNECT */
+
+.why-choose {
+    text-align: center;
+    padding: 60px 8%;
+}
+
+.why-container {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 768px) {
+
+    .about-content {
+        flex-direction: column;
+        padding: 40px 6%;
+    }
+
+    .mission-container,
+    .why-container {
+        grid-template-columns: 1fr;
+    }
+
+    .about-hero h1 {
+        font-size: 30px;
+    }
+
+}
+
+
+/* =================================
+   PROFESSIONAL PUBLIC PAGE NAVBAR
+================================= */
+
+.public-page header {
+    width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #ffffff;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+}
+
+.public-page .navbar {
+    max-width: 1250px;
+    margin: auto;
+    min-height: 78px;
+    padding: 0 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.public-page .logo {
+    font-size: 29px;
+    font-weight: 750;
+    color: #2563eb;
+    letter-spacing: -1px;
+}
+
+.public-page .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+    list-style: none;
+}
+
+.public-page .nav-links a {
+    text-decoration: none;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 500;
+    position: relative;
+    transition: color 0.3s ease;
+}
+
+.public-page .nav-links a:hover {
+    color: #2563eb;
+}
+
+.public-page .nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -7px;
+    width: 0;
+    height: 2px;
+    background: #2563eb;
+    transition: width 0.3s ease;
+}
+
+.public-page .nav-links a:hover::after {
+    width: 100%;
+}
+
+.public-page .nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.public-page .login-btn {
+    text-decoration: none;
+    color: #2563eb;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.public-page .register-btn {
+    text-decoration: none;
+    background: #2563eb;
+    color: white;
+    padding: 13px 25px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.public-page .register-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(37, 99, 235, 0.25);
+}
+
+@media (max-width: 768px) {
+
+    .public-page .navbar {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+    }
+
+    .public-page .nav-links {
+        gap: 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .public-page .nav-links a {
+        font-size: 14px;
+    }
+
+    .public-page .nav-buttons {
+        justify-content: center;
+    }
+
+}

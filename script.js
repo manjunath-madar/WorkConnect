@@ -1,285 +1,270 @@
 console.log("Welcome to WorkConnect!");
 
 // Registration System
+// ==========================================
+// REGISTRATION AND LOGIN SYSTEM
+// ==========================================
 
 const workerBtn = document.getElementById("workerBtn");
-
 const employerBtn = document.getElementById("employerBtn");
 
 const workerFields = document.getElementById("workerFields");
-
 const employerFields = document.getElementById("employerFields");
 
-const role = document.getElementById("role");
+const roleInput = document.getElementById("role");
 
 
-// Worker Selection
+// ==========================================
+// REGISTRATION ROLE SELECTION
+// ==========================================
 
-if (workerBtn && employerBtn) {
+if (workerBtn && employerBtn && roleInput) {
 
-    workerBtn.addEventListener("click", function () {
+    workerBtn.addEventListener("click", function() {
 
         workerFields.classList.remove("hidden");
-
         employerFields.classList.add("hidden");
 
         workerBtn.classList.add("active");
-
         employerBtn.classList.remove("active");
 
-        role.value = "worker";
+        roleInput.value = "worker";
 
     });
 
 
-    // Employer Selection
-
-    employerBtn.addEventListener("click", function () {
+    employerBtn.addEventListener("click", function() {
 
         employerFields.classList.remove("hidden");
-
         workerFields.classList.add("hidden");
 
         employerBtn.classList.add("active");
-
         workerBtn.classList.remove("active");
 
-        role.value = "employer";
+        roleInput.value = "employer";
 
     });
 
 }
 
 
-// Step 21.1 - Registration Form Validation
+// ==========================================
+// REGISTRATION BACKEND CONNECTION
+// ==========================================
 
 const registerForm = document.getElementById("registerForm");
 
 if (registerForm) {
 
-    registerForm.addEventListener("submit", function(event) {
+    registerForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
-        // Get form values
+        const message = document.getElementById("registerMessage");
 
         const name = document.getElementById("fullName").value.trim();
-
+        const email = document.getElementById("email").value.trim().toLowerCase();
         const phone = document.getElementById("phone").value.trim();
-
         const password = document.getElementById("password").value;
-
         const confirmPassword = document.getElementById("confirmPassword").value;
 
-        const userRole = document.getElementById("role").value;
+        const selectedRole = roleInput.value.toLowerCase();
 
-        const registerMessage = document.getElementById("registerMessage");
+        message.textContent = "";
 
-        // Function to display messages
+        // Validate role
 
-        function showMessage(message, type) {
+        if (selectedRole !== "worker" && selectedRole !== "employer") {
 
-            registerMessage.textContent = message;
-
-            registerMessage.className = type;
-
-        }
-
-        // Validate Name
-
-        if (name === "") {
-
-            showMessage("Please enter your full name.", "error-message");
-
+            message.textContent = "Please select Worker or Employer!";
             return;
 
         }
 
-        // Validate Mobile Number
+        // Validate fields
 
-        if (!/^[0-9]{10}$/.test(phone)) {
+        if (!name || !email || !phone || !password || !confirmPassword) {
 
-            showMessage("Please enter a valid 10-digit mobile number.", "error-message");
-
+            message.textContent = "Please fill in all required fields!";
             return;
 
         }
-
-        // Validate Password
-
-        if (password.length < 6) {
-
-            showMessage("Password must contain at least 6 characters.", "error-message");
-
-            return;
-
-        }
-
-        // Check Password
 
         if (password !== confirmPassword) {
 
-            showMessage("Passwords do not match!", "error-message");
-
+            message.textContent = "Passwords do not match!";
             return;
 
         }
 
-        // Validate Worker Fields
+        if (!/^[0-9]{10}$/.test(phone)) {
 
-        if (userRole === "worker") {
-
-            const location = document.getElementById("workerLocation").value.trim();
-
-            const skill = document.getElementById("workerSkill").value;
-
-            const availability = document.getElementById("availability").value;
-
-            if (!location || !skill || !availability) {
-
-                showMessage("Please complete all worker details.", "error-message");
-
-                return;
-
-            }
-
-        }
-
-        // Validate Employer Fields
-
-        if (userRole === "employer") {
-
-            const businessName = document.getElementById("businessName").value.trim();
-
-            const businessType = document.getElementById("businessType").value;
-
-            const businessLocation = document.getElementById("businessLocation").value.trim();
-
-            if (!businessName || !businessType || !businessLocation) {
-
-                showMessage("Please complete all business details.", "error-message");
-
-                return;
-
-            }
-
-        }
-
-        // Get Existing Users
-
-        let users = JSON.parse(
-            localStorage.getItem("workConnectUsers")
-        ) || [];
-
-        // Check Duplicate Mobile Number
-
-        const existingUser = users.find(function(user) {
-
-            return user.phone === phone;
-
-        });
-
-        if (existingUser) {
-
-            showMessage("This mobile number is already registered!", "error-message");
-
+            message.textContent = "Please enter a valid 10-digit mobile number!";
             return;
 
         }
 
-        // Create User Object
+        // Get additional profile details
 
-        const user = {
+        let user = {
 
             name: name,
-
+            email: email,
             phone: phone,
-
-            password: password,
-
-            role: userRole,
-
-            location: userRole === "worker"
-                ? document.getElementById("workerLocation").value.trim()
-                : document.getElementById("businessLocation").value.trim()
+            role: selectedRole
 
         };
 
-        // Save Additional Details
+        if (selectedRole === "worker") {
 
-        if (userRole === "worker") {
+            user.location =
+                document.getElementById("workerLocation").value.trim();
 
-            user.skill = document.getElementById("workerSkill").value;
+            user.skill =
+                document.getElementById("workerSkill").value.trim();
 
-            user.availability = document.getElementById("availability").value;
+            user.availability =
+                document.getElementById("availability").value;
 
         } else {
 
-            user.businessName = document.getElementById("businessName").value.trim();
+            user.businessName =
+                document.getElementById("businessName").value.trim();
 
-            user.businessType = document.getElementById("businessType").value;
+            user.businessType =
+                document.getElementById("businessType").value.trim();
+
+            user.businessLocation =
+                document.getElementById("businessLocation").value.trim();
+
+            // Dashboard also uses location
+
+            user.location = user.businessLocation;
 
         }
 
-        // Store User
+        try {
 
-        users.push(user);
+            const response = await fetch(
+                "http://localhost:8080/api/users/register",
+                {
 
-        localStorage.setItem(
-            "workConnectUsers",
-            JSON.stringify(users)
-        );
+                    method: "POST",
 
-        // Success Message
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
 
-        showMessage("Registration successful! Please login.", "success-message");
+                    body: JSON.stringify({
 
-        registerMessage.textContent = "Registration successful! Please login.";
+                        name: name,
+                        email: email,
+                        phone: phone,
+                        password: password,
+                        role: selectedRole
 
-        registerMessage.className = "success-message";
+                    })
 
-        setTimeout(function () {
-            window.location.href = "login.html";
-        }, 1500);
+                }
+            );
 
-        window.location.href = "login.html";
+            const resultText = await response.text();
+
+            let result = {};
+
+            try {
+
+                result = JSON.parse(resultText);
+
+            } catch (error) {
+
+                result = {};
+
+            }
+
+            if (!response.ok) {
+
+                message.textContent =
+                    result.message || resultText || "Registration failed!";
+
+                return;
+
+            }
+
+            // Save backend ID if available
+
+            user.id = result.id || null;
+
+            // Save user profile locally
+
+            let users = JSON.parse(
+                localStorage.getItem("workConnectUsers")
+            ) || [];
+
+            // Prevent duplicate local records
+
+            users = users.filter(function(existingUser) {
+
+                return existingUser.email !== email;
+
+            });
+
+            users.push(user);
+
+            localStorage.setItem(
+                "workConnectUsers",
+                JSON.stringify(users)
+            );
+
+            message.textContent = "Registration successful!";
+
+            setTimeout(function() {
+
+                window.location.href = "login.html";
+
+            }, 1000);
+
+        } catch (error) {
+
+            console.error("Registration Error:", error);
+
+            message.textContent =
+                "Cannot connect to server. Please start the backend!";
+
+        }
 
     });
 
 }
 
-// Login System
+
+// ==========================================
+// LOGIN ROLE SELECTION
+// ==========================================
 
 let selectedLoginRole = "worker";
 
 const workerLoginBtn = document.getElementById("workerLoginBtn");
-
 const employerLoginBtn = document.getElementById("employerLoginBtn");
 
 
-// Select Worker
-
 if (workerLoginBtn && employerLoginBtn) {
 
-    workerLoginBtn.addEventListener("click", function () {
+    workerLoginBtn.addEventListener("click", function() {
 
         selectedLoginRole = "worker";
 
         workerLoginBtn.classList.add("active");
-
         employerLoginBtn.classList.remove("active");
 
     });
 
 
-    // Select Employer
-
-    employerLoginBtn.addEventListener("click", function () {
+    employerLoginBtn.addEventListener("click", function() {
 
         selectedLoginRole = "employer";
 
         employerLoginBtn.classList.add("active");
-
         workerLoginBtn.classList.remove("active");
 
     });
@@ -287,64 +272,176 @@ if (workerLoginBtn && employerLoginBtn) {
 }
 
 
-// Login Form
+// ==========================================
+// LOGIN BACKEND CONNECTION
+// ==========================================
 
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
 
-    loginForm.addEventListener("submit", function (event) {
+    loginForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
-        const phone = document.getElementById("loginPhone").value.trim();
+        const message = document.getElementById("loginMessage");
+
+        const email = document.getElementById("loginEmail")
+            .value.trim().toLowerCase();
+
         const password = document.getElementById("loginPassword").value;
 
-        const loginMessage = document.getElementById("loginMessage");
+        message.textContent = "";
 
-        // Clear Previous Message
-        loginMessage.textContent = "";
-        loginMessage.className = "";
+        if (!email || !password) {
 
-        // Validate Mobile Number
-        if (!/^[0-9]{10}$/.test(phone)) {
-
-            loginMessage.textContent = "Please enter a valid 10-digit mobile number.";
-            loginMessage.className = "error-message";
+            message.textContent = "Please enter email and password!";
             return;
+
         }
 
-        // Validate Password
-        if (password.trim() === "") {
+        try {
 
-            loginMessage.textContent = "Please enter your password.";
-            loginMessage.className = "error-message";
-            return;
-        }
+            const response = await fetch(
+                "http://localhost:8080/api/users/login",
+                {
 
-        // Get Registered Users
-        const users = JSON.parse(localStorage.getItem("workConnectUsers")) || [];
+                    method: "POST",
 
-        // Find User
-        const user = users.find(function (u) {
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
 
-            return u.phone === phone &&
-                   u.password === password &&
-                   u.role === selectedLoginRole;
+                    body: JSON.stringify({
 
-        });
+                        email: email,
+                        password: password
 
-        // Check Login Details
-        if (user) {
+                    })
 
-            loginMessage.textContent = "Login successful!";
-            loginMessage.className = "success-message";
+                }
+            );
 
-            localStorage.setItem("loggedInUser", JSON.stringify(user));
+            const resultText = await response.text();
 
-            setTimeout(function () {
+            let result = {};
 
-                if (user.role === "worker") {
+            try {
+
+                result = JSON.parse(resultText);
+
+            } catch (error) {
+
+                result = {};
+
+            }
+
+            if (!response.ok) {
+
+                message.textContent =
+                    result.message || resultText || "Invalid email or password!";
+
+                return;
+
+            }
+
+            // Find local profile
+
+            const users = JSON.parse(
+                localStorage.getItem("workConnectUsers")
+            ) || [];
+
+            const localUser = users.find(function(user) {
+
+                return user.email.toLowerCase() === email;
+
+            });
+
+            // Get role from backend or local profile
+
+            const backendRole = result.role || "";
+
+            const accountRole = (
+                backendRole || (localUser ? localUser.role : "")
+            ).toLowerCase();
+
+            // Check account role
+
+            if (!accountRole) {
+
+                message.textContent =
+                    "Account role not found. Please register again.";
+
+                return;
+
+            }
+
+            if (accountRole !== selectedLoginRole) {
+
+                message.textContent =
+                    "Please select the correct account type!";
+
+                return;
+
+            }
+
+            // Combine backend details and local profile
+
+            const loggedInUser = {
+
+                ...(localUser || {}),
+                ...result,
+
+                email: email,
+                role: accountRole
+
+            };
+
+            // Make sure profile details are preserved
+
+            if (localUser) {
+
+                loggedInUser.businessName =
+                    localUser.businessName || result.businessName;
+
+                loggedInUser.businessType =
+                    localUser.businessType || result.businessType;
+
+                loggedInUser.businessLocation =
+                    localUser.businessLocation || result.businessLocation;
+
+                loggedInUser.location =
+                    localUser.location || result.location ||
+                    localUser.businessLocation;
+
+                loggedInUser.skill =
+                    localUser.skill || result.skill;
+
+                loggedInUser.availability =
+                    localUser.availability || result.availability;
+
+                loggedInUser.phone =
+                    result.phone || localUser.phone;
+
+                loggedInUser.name =
+                    result.name || localUser.name;
+
+            }
+
+            // Save logged-in user
+
+            localStorage.setItem(
+                "loggedInUser",
+                JSON.stringify(loggedInUser)
+            );
+
+            message.textContent = "Login successful!";
+
+            // Redirect according to role
+
+            setTimeout(function() {
+
+                if (accountRole === "worker") {
 
                     window.location.href = "worker-dashboard.html";
 
@@ -356,10 +453,12 @@ if (loginForm) {
 
             }, 1000);
 
-        } else {
+        } catch (error) {
 
-            loginMessage.textContent = "Invalid mobile number, password or account type.";
-            loginMessage.className = "error-message";
+            console.error("Login Error:", error);
+
+            message.textContent =
+                "Cannot connect to server. Please start the backend!";
 
         }
 
@@ -396,11 +495,24 @@ const applications = JSON.parse(
 ) || [];
 
 const myApplications = applications.filter(function(application) {
-    return application.workerPhone === currentUser.phone;
+    return application.workerPhone === currentUser.phone ||
+           application.workerEmail === currentUser.email;
+});
+
+// Count each job only once
+
+const uniqueJobIds = [];
+
+myApplications.forEach(function(application) {
+
+    if (!uniqueJobIds.includes(Number(application.jobId))) {
+        uniqueJobIds.push(Number(application.jobId));
+    }
+
 });
 
 document.getElementById("appliedCount").textContent =
-    myApplications.length;
+    uniqueJobIds.length;
 
         document.getElementById("workerName").textContent =
             currentUser.name;
@@ -1172,29 +1284,29 @@ if (saveProfileBtn) {
 
 }
 
-// Step 7.2 - Post a Job
+// Step 7.2 - Post a Job (Backend Connection)
 
 const postJobForm = document.getElementById("postJobForm");
 
 if (postJobForm) {
 
-    postJobForm.addEventListener("submit", function (event) {
+    postJobForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
         const postJobMessage = document.getElementById("postJobMessage");
 
-        // Clear Previous Message
         postJobMessage.textContent = "";
         postJobMessage.className = "";
 
         // Check Logged-in Employer
+
         if (!currentUser || currentUser.role !== "employer") {
 
             postJobMessage.textContent = "Please login as an employer!";
             postJobMessage.className = "error-message";
 
-            setTimeout(function () {
+            setTimeout(function() {
                 window.location.href = "login.html";
             }, 1500);
 
@@ -1202,6 +1314,7 @@ if (postJobForm) {
         }
 
         // Get Job Details
+
         const jobTitle = document.getElementById("jobTitle").value.trim();
         const jobCategory = document.getElementById("jobCategory").value;
         const jobDescription = document.getElementById("jobDescription").value.trim();
@@ -1209,77 +1322,138 @@ if (postJobForm) {
         const jobSalary = Number(document.getElementById("jobSalary").value);
         const workers = Number(document.getElementById("workersRequired").value);
 
-        // Validate Empty Fields
+        // Validate Fields
+
         if (!jobTitle || !jobCategory || !jobDescription ||
             !jobLocation || !document.getElementById("jobSalary").value ||
             !document.getElementById("workersRequired").value) {
 
             postJobMessage.textContent = "Please fill in all fields!";
             postJobMessage.className = "error-message";
-
             return;
         }
 
-        // Validate Salary
         if (!Number.isFinite(jobSalary) || jobSalary <= 0) {
 
             postJobMessage.textContent = "Please enter a valid salary!";
             postJobMessage.className = "error-message";
-
             return;
         }
 
-        // Validate Number of Workers
         if (!Number.isInteger(workers) || workers <= 0) {
 
             postJobMessage.textContent = "Please enter a valid number of workers!";
             postJobMessage.className = "error-message";
-
             return;
         }
 
-        // Create Job Object
-        const newJob = {
+        // Prepare Backend Data
 
-            id: Date.now(),
-            employerPhone: currentUser.phone,
-            employerName: currentUser.name,
-            businessName: currentUser.businessName,
-            title: jobTitle,
+        const jobData = {
+
+            jobTitle: jobTitle,
             category: jobCategory,
             description: jobDescription,
             location: jobLocation,
-            salary: jobSalary,
-            workers: workers,
-            status: "Active",
-            postedDate: new Date().toLocaleDateString()
+            dailySalary: jobSalary,
+            workersRequired: workers,
+            employerEmail: currentUser.email,
+            status: "Open"
 
         };
 
-        // Get Existing Jobs
-        let jobs = JSON.parse(localStorage.getItem("workConnectJobs")) || [];
+        try {
 
-        // Add New Job
-        jobs.push(newJob);
+            // Send Job Details to Spring Boot
 
-        // Save Jobs
-        localStorage.setItem("workConnectJobs", JSON.stringify(jobs));
+            const response = await fetch("http://localhost:8080/api/jobs/post", {
 
-        // Display Success Message
-        postJobMessage.textContent = "Job posted successfully!";
-        postJobMessage.className = "success-message";
+                method: "POST",
 
-        // Redirect to Employer Dashboard
-        setTimeout(function () {
+                headers: {
+                    "Content-Type": "application/json"
+                },
 
-            window.location.href = "employer-dashboard.html";
+                body: JSON.stringify(jobData)
 
-        }, 1500);
+            });
+
+            const resultText = await response.text();
+
+            let result = {};
+
+            try {
+                result = JSON.parse(resultText);
+            } catch (error) {
+                result = {};
+            }
+
+            if (!response.ok) {
+
+                postJobMessage.textContent =
+                    result.message || resultText || "Unable to post job!";
+
+                postJobMessage.className = "error-message";
+                return;
+            }
+
+            // Create Local Job Object
+
+            const newJob = {
+
+                id: result.id,
+                employerEmail: currentUser.email,
+                employerPhone: currentUser.phone,
+                employerName: currentUser.name,
+                businessName: currentUser.businessName,
+
+                title: jobTitle,
+                category: jobCategory,
+                description: jobDescription,
+                location: jobLocation,
+                salary: jobSalary,
+                workers: workers,
+
+                status: "Active",
+                postedDate: new Date().toLocaleDateString()
+
+            };
+
+            // Save in LocalStorage for Existing Features
+
+            let jobs = JSON.parse(localStorage.getItem("workConnectJobs")) || [];
+
+            jobs.push(newJob);
+
+            localStorage.setItem("workConnectJobs", JSON.stringify(jobs));
+
+            // Success Message
+
+            postJobMessage.textContent = "Job posted successfully!";
+            postJobMessage.className = "success-message";
+
+            // Redirect to Employer Dashboard
+
+            setTimeout(function() {
+
+                window.location.href = "employer-dashboard.html";
+
+            }, 1500);
+
+        } catch (error) {
+
+            postJobMessage.textContent =
+                "Cannot connect to server. Please try again.";
+
+            postJobMessage.className = "error-message";
+
+            console.error("Job Posting Error:", error);
+
+        }
 
     });
 
 }
-
 
 
 // Employer Profile Editing
@@ -1479,197 +1653,303 @@ if (saveEmployerProfileBtn) {
 }
 
 
-// Step 8.2 - Display, Search and Filter Available Jobs
+// Step 8.2 - Display, Search and Filter Available Jobs (Backend)
 
 const availableJobsContainer = document.getElementById("availableJobs");
 
 if (availableJobsContainer) {
 
-    const jobs = JSON.parse(localStorage.getItem("workConnectJobs")) || [];
+    async function loadAvailableJobs() {
 
-    const activeJobs = jobs.filter(function(job) {
-        return job.status === "Active";
-    });
+        try {
 
-    const jobCategoryFilter = document.getElementById("jobCategoryFilter");
+            // Get Jobs from Spring Boot Backend
 
-    const jobSearchInput = document.getElementById("jobSearchInput");
+            const response = await fetch(
+                "http://localhost:8080/api/jobs/available"
+            );
 
-    const jobSearchBtn = document.getElementById("jobSearchBtn");
+            if (!response.ok) {
+                throw new Error("Unable to load jobs");
+            }
+
+            const backendJobs = await response.json();
+
+            // Convert Backend Job Data into Existing Frontend Format
+
+            const activeJobs = backendJobs.map(function(job) {
+
+                return {
+
+                    id: job.id,
+                    employerEmail: job.employerEmail,
+
+                    title: job.jobTitle,
+                    category: job.category,
+                    description: job.description,
+                    location: job.location,
+
+                    salary: job.dailySalary,
+                    workers: job.workersRequired,
+
+                    businessName: job.employerEmail,
+
+                    status: "Active",
+                    postedDate: new Date().toLocaleDateString()
+
+                };
+
+            });
+
+            // Save Backend Jobs in LocalStorage
+            // This supports existing job details and application features.
+
+            let localJobs =
+                JSON.parse(localStorage.getItem("workConnectJobs")) || [];
+
+            activeJobs.forEach(function(job) {
+
+                const existingIndex = localJobs.findIndex(function(localJob) {
+                    return localJob.id === job.id;
+                });
 
 
-    // Step 1: Load Job Categories Automatically
 
-    if (jobCategoryFilter) {
+                if (existingIndex !== -1) {
 
-        const categories = [...new Set(
-            activeJobs.map(function(job) {
-                return job.category;
-            })
-        )];
+                        // Update existing job details from backend
+                        // Preserve employer information stored locally
 
-        categories.forEach(function(category) {
+                        localJobs[existingIndex].title = job.title;
+                        localJobs[existingIndex].category = job.category;
+                        localJobs[existingIndex].description = job.description;
+                        localJobs[existingIndex].location = job.location;
+                        localJobs[existingIndex].salary = job.salary;
+                        localJobs[existingIndex].workers = job.workers;
+                        localJobs[existingIndex].employerEmail = job.employerEmail;
 
-            jobCategoryFilter.innerHTML += `
-                <option value="${category}">${category}</option>
+                } else {
+
+                        localJobs.push(job);
+
+                }
+
+
+
+
+            });
+
+            localStorage.setItem(
+                "workConnectJobs",
+                JSON.stringify(localJobs)
+            );
+
+            const jobCategoryFilter =
+                document.getElementById("jobCategoryFilter");
+
+            const jobSearchInput =
+                document.getElementById("jobSearchInput");
+
+            const jobSearchBtn =
+                document.getElementById("jobSearchBtn");
+
+
+            // Step 1: Load Job Categories
+
+            if (jobCategoryFilter) {
+
+                const categories = [...new Set(
+                    activeJobs.map(function(job) {
+                        return job.category;
+                    })
+                )];
+
+                categories.forEach(function(category) {
+
+                    jobCategoryFilter.innerHTML += `
+                        <option value="${category}">${category}</option>
+                    `;
+
+                });
+
+            }
+
+
+            // Step 2: Display and Filter Jobs
+
+            function renderWorkConnectAvailableJobs(searchText = "") {
+
+                const filteredJobs = activeJobs.filter(function(job) {
+
+                    const matchesSearch =
+                        job.title.toLowerCase().includes(searchText) ||
+                        job.category.toLowerCase().includes(searchText) ||
+                        job.location.toLowerCase().includes(searchText);
+
+                    const selectedCategory = jobCategoryFilter
+                        ? jobCategoryFilter.value
+                        : "all";
+
+                    const matchesCategory =
+                        selectedCategory === "all" ||
+                        job.category === selectedCategory;
+
+                    return matchesSearch && matchesCategory;
+
+                });
+
+
+                if (filteredJobs.length === 0) {
+
+                    if (activeJobs.length === 0) {
+
+                        availableJobsContainer.innerHTML = `
+                            <div class="empty-state">
+                                <h3>No Jobs Available</h3>
+                                <p>No jobs available right now. Please check back later.</p>
+                            </div>
+                        `;
+
+                    } else {
+
+                        availableJobsContainer.innerHTML = `
+                            <div class="empty-state">
+                                <h3>No Matching Jobs Found</h3>
+                                <p>Try changing your search or category filter.</p>
+                            </div>
+                        `;
+
+                    }
+
+                } else {
+
+                    availableJobsContainer.innerHTML =
+                        filteredJobs.map(function(job) {
+
+                            return `
+                                <div class="job-card">
+
+                                    <span class="job-category">
+                                        ${job.category}
+                                    </span>
+
+                                    <h3>${job.title}</h3>
+
+                                    <p>${job.description}</p>
+
+                                    <p>📍 Location: ${job.location}</p>
+
+                                    <p>💰 Salary: ₹${job.salary} / Day</p>
+
+                                    <p>👥 Workers Required: ${job.workers}</p>
+
+                                    <p>🏢 Employer: ${job.businessName}</p>
+
+                                    <a href="job-details.html?jobId=${job.id}"
+                                       class="view-details-btn">
+                                        View Details
+                                    </a>
+
+                                    <button class="apply-btn"
+                                            data-job-id="${job.id}">
+                                        Apply Now
+                                    </button>
+
+                                </div>
+                            `;
+
+                        }).join("");
+
+                }
+
+            }
+
+
+            // Step 3: Display All Jobs Initially
+
+            renderWorkConnectAvailableJobs();
+
+
+            // Step 4: Search Button
+
+            if (jobSearchBtn && jobSearchInput) {
+
+                jobSearchBtn.addEventListener("click", function() {
+
+                    const searchText =
+                        jobSearchInput.value.trim().toLowerCase();
+
+                    renderWorkConnectAvailableJobs(searchText);
+
+                });
+
+
+                // Search Using Enter Key
+
+                jobSearchInput.addEventListener("keydown", function(event) {
+
+                    if (event.key === "Enter") {
+
+                        const searchText =
+                            jobSearchInput.value.trim().toLowerCase();
+
+                        renderWorkConnectAvailableJobs(searchText);
+
+                    }
+
+                });
+
+            }
+
+
+            // Step 5: Category Filter
+
+            if (jobCategoryFilter) {
+
+                jobCategoryFilter.addEventListener("change", function() {
+
+                    const searchText = jobSearchInput
+                        ? jobSearchInput.value.trim().toLowerCase()
+                        : "";
+
+                    renderWorkConnectAvailableJobs(searchText);
+
+                });
+
+            }
+
+        } catch (error) {
+
+            console.error("Available Jobs Error:", error);
+
+            availableJobsContainer.innerHTML = `
+                <div class="empty-state">
+                    <h3>Unable to Load Jobs</h3>
+                    <p>Please try again later.</p>
+                </div>
             `;
-
-        });
-
-    }
-
-
-    // Step 2: Function to Display and Filter Jobs
-
-    function renderWorkConnectAvailableJobs(searchText = "") {
-
-        const filteredJobs = activeJobs.filter(function(job) {
-
-            const matchesSearch =
-                job.title.toLowerCase().includes(searchText) ||
-                job.category.toLowerCase().includes(searchText) ||
-                job.location.toLowerCase().includes(searchText);
-
-            const selectedCategory = jobCategoryFilter
-                ? jobCategoryFilter.value
-                : "all";
-
-            const matchesCategory =
-                selectedCategory === "all" ||
-                job.category === selectedCategory;
-
-            return matchesSearch && matchesCategory;
-
-        });
-
-
-if (filteredJobs.length === 0) {
-
-    if (activeJobs.length === 0) {
-
-        availableJobsContainer.innerHTML = `
-            <div class="empty-state">
-                <h3>No Jobs Available</h3>
-                <p>No jobs available right now. Please check back later.</p>
-            </div>
-        `;
-
-    } else {
-
-        availableJobsContainer.innerHTML = `
-            <div class="empty-state">
-                <h3>No Matching Jobs Found</h3>
-                <p>Try changing your search or category filter.</p>
-            </div>
-        `;
-
-    }
-
-}
-        
-        else {
-
-            availableJobsContainer.innerHTML = filteredJobs.map(function(job) {
-
-                return `
-                    <div class="job-card">
-
-                        <span class="job-category">${job.category}</span>
-
-                        <h3>${job.title}</h3>
-
-                        <p>${job.description}</p>
-
-                        <p>📍 Location: ${job.location}</p>
-
-                        <p>💰 Salary: ₹${job.salary} / Day</p>
-
-                        <p>👥 Workers Required: ${job.workers}</p>
-
-                        <p>🏢 Employer: ${job.businessName}</p>
-
-                        <a href="job-details.html?jobId=${job.id}" class="view-details-btn">
-                            View Details
-                        </a>
-
-                        <button class="apply-btn" data-job-id="${job.id}">
-                            Apply Now
-                        </button>
-
-                    </div>
-                `;
-
-            }).join("");
 
         }
 
     }
 
-
-    // Step 3: Display All Jobs Initially
-
-    renderWorkConnectAvailableJobs();
-
-
-    // Step 4: Search Button Click
-
-    if (jobSearchBtn && jobSearchInput) {
-
-        jobSearchBtn.addEventListener("click", function() {
-
-            const searchText = jobSearchInput.value.trim().toLowerCase();
-
-            renderWorkConnectAvailableJobs(searchText);
-
-        });
-
-
-        // Search Using Enter Key
-
-        jobSearchInput.addEventListener("keydown", function(event) {
-
-            if (event.key === "Enter") {
-
-                const searchText = jobSearchInput.value.trim().toLowerCase();
-
-                renderWorkConnectAvailableJobs(searchText);
-
-            }
-
-        });
-
-    }
-
-
-    // Step 5: Category Filter Change
-
-    if (jobCategoryFilter) {
-
-        jobCategoryFilter.addEventListener("change", function() {
-
-            const searchText = jobSearchInput
-                ? jobSearchInput.value.trim().toLowerCase()
-                : "";
-
-            renderWorkConnectAvailableJobs(searchText);
-
-        });
-
-    }
+    loadAvailableJobs();
 
 }
 
 // Step 9.2 - Worker Job Application
 
+// Step 9.2 - Worker Job Application (Backend Connection)
+
 const availableJobs = document.getElementById("availableJobs");
 
 if (availableJobs) {
 
-    availableJobs.addEventListener("click", function(event) {
+    availableJobs.addEventListener("click", async function(event) {
 
         // Check whether Apply button was clicked
 
-        if (!event.target.dataset.jobId) {
+        if (!event.target.classList.contains("apply-btn")) {
             return;
         }
 
@@ -1689,11 +1969,9 @@ if (availableJobs) {
             return;
         }
 
-        // Get selected job ID
-
         const jobId = Number(event.target.dataset.jobId);
 
-        // Get all jobs
+        // Get selected job
 
         const jobs = JSON.parse(
             localStorage.getItem("workConnectJobs")
@@ -1717,43 +1995,116 @@ if (availableJobs) {
         // Check duplicate application
 
         const alreadyApplied = applications.some(function(application) {
+
             return application.jobId === jobId &&
-                   application.workerPhone === currentUser.phone;
+                   application.workerEmail === currentUser.email;
+
         });
 
         if (alreadyApplied) {
-            showNotification("You have already applied for this job!", "error");
+
+            showNotification(
+                "You have already applied for this job!",
+                "error"
+            );
+
             return;
         }
 
-        // Create application object
+        // Prepare Backend Application Data
 
-        const newApplication = {
-            id: Date.now(),
+        const applicationData = {
+
             jobId: jobId,
             workerName: currentUser.name,
-            workerPhone: currentUser.phone,
-            workerSkill: currentUser.skill,
-            employerPhone: selectedJob.employerPhone,
-            jobTitle: selectedJob.title,
-            businessName: selectedJob.businessName,
-            status: "Pending",
-            appliedDate: new Date().toLocaleDateString()
+            workerEmail: currentUser.email
+
         };
 
-        // Save application
+        try {
 
-        applications.push(newApplication);
+            // Send Application to Spring Boot
 
-        localStorage.setItem(
-            "workConnectApplications",
-            JSON.stringify(applications)
-        );
+            const response = await fetch(
+                "http://localhost:8080/api/applications/apply",
+                {
+                    method: "POST",
 
-        showNotification(
-            "Your application has been submitted successfully!",
-            "success"
-        );
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(applicationData)
+                }
+            );
+
+            const resultText = await response.text();
+
+            let result = {};
+
+            try {
+                result = JSON.parse(resultText);
+            } catch (error) {
+                result = {};
+            }
+
+            if (!response.ok) {
+
+                showNotification(
+                    result.message || resultText || "Application failed!",
+                    "error"
+                );
+
+                return;
+            }
+
+            // Create Local Application Object
+
+            const newApplication = {
+
+                id: result.id,
+                jobId: jobId,
+
+                workerName: currentUser.name,
+                workerEmail: currentUser.email,
+                workerPhone: currentUser.phone,
+                workerSkill: currentUser.skill,
+
+                employerPhone: selectedJob.employerPhone,
+                employerEmail: selectedJob.employerEmail,
+
+                jobTitle: selectedJob.title,
+                businessName: selectedJob.businessName,
+
+                status: result.status,
+                appliedDate: new Date().toLocaleDateString()
+
+            };
+
+            // Save Application in LocalStorage
+
+            applications.push(newApplication);
+
+            localStorage.setItem(
+                "workConnectApplications",
+                JSON.stringify(applications)
+            );
+
+            showNotification(
+                "Your application has been submitted successfully!",
+                "success"
+            );
+
+        } catch (error) {
+
+            showNotification(
+                "Cannot connect to server. Please try again.",
+                "error"
+            );
+
+            console.error("Application Error:", error);
+
+        }
 
     });
 
@@ -1796,165 +2147,308 @@ if (employerApplicationsContainer) {
 
     if (employer && employer.role === "employer") {
 
-        // Get all applications
+        async function loadEmployerApplications() {
 
-        const applications = JSON.parse(
-            localStorage.getItem("workConnectApplications")
-        ) || [];
+            let myApplications = [];
 
-        // Get applications belonging to this employer
+            // Get all jobs
 
-        const myApplications = applications.filter(function(application) {
-            return application.employerPhone === employer.phone;
-        });
+            const allJobs = JSON.parse(
+                localStorage.getItem("workConnectJobs")
+            ) || [];
 
-        // Update application statistics
+            // Get jobs belonging to this employer
 
-document.getElementById("totalApplicationsStat").textContent =
-    myApplications.length;
+            const myJobs = allJobs.filter(function(job) {
 
-    // Update Employer Dashboard Total Applications Card
+                return job.employerEmail === employer.email ||
+                       job.employerPhone === employer.phone;
 
-document.getElementById("totalApplications").textContent =
-    myApplications.length;
+            });
 
-document.getElementById("pendingApplications").textContent =
-    myApplications.filter(function(application) {
-        return application.status === "Pending";
-    }).length;
+            // Get old applications from localStorage
 
-document.getElementById("acceptedApplications").textContent =
-    myApplications.filter(function(application) {
-        return application.status === "Accepted";
-    }).length;
+            const oldApplications = JSON.parse(
+                localStorage.getItem("workConnectApplications")
+            ) || [];
 
-document.getElementById("rejectedApplications").textContent =
-    myApplications.filter(function(application) {
-        return application.status === "Rejected";
-    }).length;
+            try {
 
-        // Function to display applications
+                // Fetch applications from MySQL
 
-        function displayEmployerApplications(status) {
+                for (let i = 0; i < myJobs.length; i++) {
 
-            employerApplicationsContainer.innerHTML = "";
+                    const job = myJobs[i];
 
-            // Filter applications by status
+                    const response = await fetch(
+                        `http://localhost:8080/api/applications/job/${job.id}`
+                    );
 
-            let filteredApplications = myApplications;
+                    if (!response.ok) {
+                        throw new Error("Failed to load applications");
+                    }
 
-            if (status !== "All") {
+                    const applications = await response.json();
 
-                filteredApplications = myApplications.filter(function(application) {
-                    return application.status === status;
-                });
+                    for (let j = 0; j < applications.length; j++) {
+
+                        const application = applications[j];
+
+                        // Find old application details
+
+                        const oldApplication = oldApplications.find(function(old) {
+
+                            return old.jobId == application.jobId &&
+                                   old.workerEmail === application.workerEmail;
+
+                        });
+
+                        // Add application details
+
+                        myApplications.push({
+
+                            id: application.id,
+
+                            jobId: application.jobId,
+
+                            workerName: application.workerName,
+
+                            workerEmail: application.workerEmail,
+
+                            workerPhone: oldApplication
+                                ? oldApplication.workerPhone
+                                : "Not available",
+
+                            workerSkill: oldApplication
+                                ? oldApplication.workerSkill
+                                : "Not available",
+
+                            jobTitle: job.title,
+
+                            appliedDate: oldApplication
+                                ? oldApplication.appliedDate
+                                : "Not available",
+
+                            status: application.status
+
+                        });
+
+                    }
+
+                }
+
+                // Update localStorage
+
+const otherApplications = oldApplications.filter(function(application) {
+
+    return application.employerEmail !== employer.email &&
+           application.employerPhone !== employer.phone;
+
+});
+
+// Remove duplicate backend applications
+
+const uniqueApplications = [];
+
+myApplications.forEach(function(application) {
+
+    const alreadyExists = uniqueApplications.some(function(existing) {
+
+        return Number(existing.id) === Number(application.id);
+
+    });
+
+    if (!alreadyExists) {
+        uniqueApplications.push(application);
+    }
+
+});
+
+const updatedApplications =
+    otherApplications.concat(uniqueApplications);
+
+                localStorage.setItem(
+                    "workConnectApplications",
+                    JSON.stringify(updatedApplications)
+                );
+
+                // Update application statistics
+
+                document.getElementById("totalApplicationsStat").textContent =
+                    myApplications.length;
+
+                document.getElementById("totalApplications").textContent =
+                    myApplications.length;
+
+                document.getElementById("pendingApplications").textContent =
+                    myApplications.filter(function(application) {
+                        return application.status === "Pending";
+                    }).length;
+
+                document.getElementById("acceptedApplications").textContent =
+                    myApplications.filter(function(application) {
+                        return application.status === "Accepted";
+                    }).length;
+
+                document.getElementById("rejectedApplications").textContent =
+                    myApplications.filter(function(application) {
+                        return application.status === "Rejected";
+                    }).length;
+
+                // Function to display applications
+
+                function displayEmployerApplications(status) {
+
+                    employerApplicationsContainer.innerHTML = "";
+
+                    let filteredApplications = myApplications;
+
+                    // Filter applications by status
+
+                    if (status !== "All") {
+
+                        filteredApplications = myApplications.filter(function(application) {
+
+                            return application.status === status;
+
+                        });
+
+                    }
+
+                    // Check whether applications exist
+
+                    if (filteredApplications.length === 0) {
+
+                        if (myApplications.length === 0) {
+
+                            employerApplicationsContainer.innerHTML = `
+                                <div class="empty-state">
+                                    <h3>No Applications Received Yet</h3>
+                                    <p>Applications will appear here when workers apply for your jobs.</p>
+                                </div>
+                            `;
+
+                        } else {
+
+                            employerApplicationsContainer.innerHTML = `
+                                <div class="empty-state">
+                                    <h3>No ${status} Applications</h3>
+                                    <p>There are no applications with this status.</p>
+                                </div>
+                            `;
+
+                        }
+
+                        return;
+                    }
+
+                    // Display applications
+
+                    filteredApplications.forEach(function(application) {
+
+                        employerApplicationsContainer.innerHTML += `
+
+                            <div class="job-card">
+
+                                <h3>${application.workerName}</h3>
+
+                                <p><strong>Job:</strong> ${application.jobTitle}</p>
+
+                                <p><strong>Email:</strong> ${application.workerEmail}</p>
+
+                                <p><strong>Mobile:</strong> ${application.workerPhone}</p>
+
+                                <p><strong>Skill:</strong> ${application.workerSkill}</p>
+
+                                <p><strong>Applied Date:</strong> ${application.appliedDate}</p>
+
+                                <p><strong>Status:</strong> ${application.status}</p>
+
+                                <div class="application-actions">
+
+                                    <button class="accept-btn" data-id="${application.id}">
+                                        Accept
+                                    </button>
+
+                                    <button class="reject-btn" data-id="${application.id}">
+                                        Reject
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        `;
+
+                    });
+
+                }
+
+                // Display all applications initially
+
+                displayEmployerApplications("All");
+
+                // Filter applications when dropdown changes
+
+                if (employerApplicationFilter) {
+
+                    employerApplicationFilter.addEventListener("change", function() {
+
+                        displayEmployerApplications(this.value);
+
+                    });
+
+                }
+
+            } catch (error) {
+
+                console.error("Error loading applications:", error);
+
+                employerApplicationsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Unable to Load Applications</h3>
+                        <p>Please try again.</p>
+                    </div>
+                `;
 
             }
 
-            // Check whether applications exist
-
-            if (filteredApplications.length === 0) {
-
-    if (myApplications.length === 0) {
-
-        employerApplicationsContainer.innerHTML = `
-            <div class="empty-state">
-                <h3>No Applications Received Yet</h3>
-                <p>Applications will appear here when workers apply for your jobs.</p>
-            </div>
-        `;
-
-    } else {
-
-        employerApplicationsContainer.innerHTML = `
-            <div class="empty-state">
-                <h3>No ${status} Applications</h3>
-                <p>There are no applications with this status.</p>
-            </div>
-        `;
-
-    }
-
-    return;
-}
-
-            // Display applications
-
-            filteredApplications.forEach(function(application) {
-
-                employerApplicationsContainer.innerHTML += `
-
-                    <div class="job-card">
-
-                        <h3>${application.workerName}</h3>
-
-                        <p><strong>Job:</strong> ${application.jobTitle}</p>
-
-                        <p><strong>Mobile:</strong> ${application.workerPhone}</p>
-
-                        <p><strong>Skill:</strong> ${application.workerSkill}</p>
-
-                        <p><strong>Applied Date:</strong> ${application.appliedDate}</p>
-
-                        <p><strong>Status:</strong> ${application.status}</p>
-
-                        <div class="application-actions">
-
-                            <button class="accept-btn" data-id="${application.id}">
-                                Accept
-                            </button>
-
-                            <button class="reject-btn" data-id="${application.id}">
-                                Reject
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                `;
-
-            });
-
         }
 
-        // Display all applications initially
-
-        displayEmployerApplications("All");
-
-        // Filter applications when dropdown changes
-
-        if (employerApplicationFilter) {
-
-            employerApplicationFilter.addEventListener("change", function() {
-
-                displayEmployerApplications(this.value);
-
-            });
-
-        }
+        loadEmployerApplications();
 
     }
 
 }
 
-// Step 10.4 - Accept and Reject Applications
+// ==========================================
+// STEP 10.4 - ACCEPT AND REJECT APPLICATIONS
+// ==========================================
+
+// Prevent multiple clicks while updating
+const processingApplications = new Set();
 
 if (employerApplicationsContainer) {
 
-    employerApplicationsContainer.addEventListener("click", function (event) {
+    employerApplicationsContainer.addEventListener("click", function(event) {
 
-        const applicationId = Number(event.target.dataset.id);
+        const button = event.target.closest("button");
+
+        if (!button) {
+            return;
+        }
+
+        const applicationId = Number(button.dataset.id);
 
         // Check Accept button
-        if (event.target.classList.contains("accept-btn")) {
+        if (button.classList.contains("accept-btn")) {
 
             updateApplicationStatus(applicationId, "Accepted");
 
         }
 
         // Check Reject button
-        if (event.target.classList.contains("reject-btn")) {
+        else if (button.classList.contains("reject-btn")) {
 
             updateApplicationStatus(applicationId, "Rejected");
 
@@ -1964,152 +2458,163 @@ if (employerApplicationsContainer) {
 
 }
 
-// Function to update application status and generate notifications
 
-function updateApplicationStatus(applicationId, newStatus) {
+// ==========================================
+// UPDATE APPLICATION STATUS AND NOTIFICATIONS
+// ==========================================
 
-    let applications = JSON.parse(
-        localStorage.getItem("workConnectApplications")
-    ) || [];
+async function updateApplicationStatus(applicationId, newStatus) {
 
-    // Find application
+    const id = Number(applicationId);
 
-    const applicationIndex = applications.findIndex(function(application) {
-        return application.id === applicationId;
-    });
-
-    if (applicationIndex === -1) {
-        showNotification("Application not found!", "error");
+    // Prevent repeated clicks
+    if (processingApplications.has(id)) {
         return;
     }
 
-    // Get selected application
+    processingApplications.add(id);
 
-    const application = applications[applicationIndex];
+    try {
 
-    const oldStatus = application.status;
+        let applications = JSON.parse(
+            localStorage.getItem("workConnectApplications")
+        ) || [];
 
-    // Update status
+        const application = applications.find(function(app) {
 
-    application.status = newStatus;
+            return Number(app.id) === id;
 
-    // Save updated applications
+        });
 
-    localStorage.setItem(
-        "workConnectApplications",
-        JSON.stringify(applications)
-    );
+        if (!application) {
 
-    // Generate notification only when status changes
+            showNotification("Application not found!", "error");
+            return;
 
-    if (oldStatus !== newStatus) {
+        }
+
+        // Prevent duplicate status updates
+        if (application.status === newStatus) {
+
+            showNotification(
+                "Application is already " + newStatus + "!",
+                "error"
+            );
+
+            return;
+
+        }
+
+        // Update status in backend
+        const response = await fetch(
+            `http://localhost:8080/api/applications/${id}/status`,
+            {
+
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    status: newStatus
+                })
+
+            }
+        );
+
+        if (!response.ok) {
+
+            showNotification(
+                "Failed to update application!",
+                "error"
+            );
+
+            return;
+
+        }
+
+        // Update application status in localStorage
+        application.status = newStatus;
+
+        localStorage.setItem(
+            "workConnectApplications",
+            JSON.stringify(applications)
+        );
+
+
+        // ==========================================
+        // CREATE WORKER NOTIFICATION
+        // ==========================================
 
         let notifications = JSON.parse(
             localStorage.getItem("workConnectNotifications")
         ) || [];
 
-        const notification = {
+        // Remove previous notification for this application
+        notifications = notifications.filter(function(notification) {
 
-            id: Date.now(),
+            return Number(notification.applicationId) !== id;
+
+        });
+
+        // Add one notification
+        notifications.push({
 
             workerPhone: application.workerPhone,
-
-            applicationId: application.id,
+            workerEmail: application.workerEmail,
+            applicationId: id,
 
             message: `Your application for ${application.jobTitle} has been ${newStatus}.`,
 
             status: newStatus,
-
             date: new Date().toLocaleString(),
-
             read: false
 
-        };
-
-        notifications.push(notification);
+        });
 
         // Save notifications
-
         localStorage.setItem(
             "workConnectNotifications",
             JSON.stringify(notifications)
         );
 
-    }
 
-    showNotification(
-    "Application " + newStatus + " successfully!",
-    "success"
-);
+        // ==========================================
+        // SUCCESS MESSAGE
+        // ==========================================
 
-// Refresh application display
+        showNotification(
+            "Application " + newStatus + " successfully!",
+            "success"
+        );
 
-setTimeout(function() {
-    location.reload();
-}, 1000);
+        // Refresh dashboard
+        setTimeout(function() {
 
-}
+            window.location.reload();
 
-// Step 11.2 – Display Worker's Applications
-
-const workerApplicationsContainer = document.getElementById("workerApplications");
-
-if (workerApplicationsContainer && currentUser && currentUser.role === "worker") {
-
-    const applications = JSON.parse(
-        localStorage.getItem("workConnectApplications")
-    ) || [];
-
-    const jobs = JSON.parse(
-        localStorage.getItem("workConnectJobs")
-    ) || [];
-
-    const myApplications = applications.filter(function(application) {
-        return application.workerPhone === currentUser.phone;
-    });
-
-    if (myApplications.length === 0) {
-
-    workerApplicationsContainer.innerHTML = `
-        <div class="empty-state">
-            <h3>No Applications Yet</h3>
-            <p>You haven't applied for any jobs yet.</p>
-            <p>Explore available jobs to get started!</p>
-        </div>
-    `;
-
-}
-    
-    
-    else {
-
-        workerApplicationsContainer.innerHTML = myApplications.map(function(application) {
-
-            const job = jobs.find(function(job) {
-                return job.id === application.jobId;
-            });
-
-            return `
-                <div class="application-card">
-
-                    <h3>${application.jobTitle}</h3>
-
-                    <p><strong>Business:</strong> ${application.businessName}</p>
-
-                    <p><strong>Location:</strong> ${job ? job.location : "Not available"}</p>
-
-                    <p><strong>Salary:</strong> ${job ? job.salary : "Not available"}</p>
-
-                    <p><strong>Applied Date:</strong> ${application.appliedDate}</p>
-
-                    <p><strong>Status:</strong> ${application.status}</p>
-
-                </div>
-            `;
-
-        }).join("");
+        }, 1000);
 
     }
+
+    catch (error) {
+
+        console.error("Status Update Error:", error);
+
+        showNotification(
+            "Cannot connect to backend. Please check the server!",
+            "error"
+        );
+
+    }
+
+    finally {
+
+        processingApplications.delete(id);
+
+    }
+
 }
 
 // Step 14.3 - Display Complete Job Details

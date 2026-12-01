@@ -6,11 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>WorkConnect - Local Job Portal</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body class="public-page">
 
     <!-- Navigation Bar -->
 
@@ -23,7 +24,7 @@
                 <li><a href="#">Home</a></li>
                 <li><a href="#categories">Categories</a></li>
                 <li><a href="#how-it-works">How It Works</a></li>
-                <li><a href="#about">About</a></li>
+                <li><a href="about.html">About</a></li>
             </ul>
 
             <div class="nav-buttons">
@@ -34,120 +35,187 @@
         </nav>
     </header>
 
+    <!-- Hero section -->
 
-    <!-- Hero Section -->
+<section class="work-gallery">
 
-    <section class="hero">
+    <h2>People Behind Every Opportunity</h2>
 
-        <div class="hero-content">
+    <p class="gallery-description">
+        Connecting hardworking people with local businesses.
+    </p>
 
-            <h1>
-                Find Local Jobs.<br>
-                Build Your Future.
-            </h1>
+    <div class="work-gallery-container">
 
-            <p>
-                Connecting skilled and unskilled workers
-                with nearby job opportunities.
-                Find work and hire workers easily.
-            </p>
-
-            <div class="hero-buttons">
-
-                <a href="#categories" class="primary-btn">
-                    Find Jobs
-                </a>
-
-                <a href="register.html" class="secondary-btn">
-                    Hire Workers
-                </a>
-
-            </div>
-
+        <div class="work-gallery-card">
+            <img
+                src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=600&q=85"
+                alt="Workers">
+            <h3>Skilled Workers</h3>
+            <p>Discover new local job opportunities.</p>
         </div>
 
-    </section>
+        <div class="work-gallery-card">
+            <img
+                src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=600&q=85"
+                alt="Business employers">
+            <h3>Local Employers</h3>
+            <p>Find the right people for your business.</p>
+        </div>
+
+        <div class="work-gallery-card">
+            <img
+                src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=600&q=85"
+                alt="Modern workplace">
+            <h3>Working Places</h3>
+            <p>Explore different working environments.</p>
+        </div>
+
+    </div>
+
+</section>
 
 
     <!-- Job Categories -->
 
-    <section class="categories" id="categories">
+    <!-- Job Categories -->
 
-        <h2>Popular Job Categories</h2>
+<section class="categories" id="categories">
 
-        <p class="section-description">
-            Explore job opportunities based on your skills.
-        </p>
+    <h2>Popular Job Categories</h2>
 
-        <div class="category-container">
+    <p class="section-description">
+        Explore job opportunities based on your skills.
+    </p>
 
-            <div class="category-card">
-                <span>🏨</span>
-                <h3>Hotel Workers</h3>
-                <p>Find hotel and restaurant jobs.</p>
-            </div>
+    <div class="category-container">
 
-            <div class="category-card">
-                <span>🏠</span>
-                <h3>House Workers</h3>
-                <p>Cleaning and household services.</p>
-            </div>
+        <!-- Hotel Workers -->
+        <div class="category-card">
+            <img
+                src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=600&q=85"
+                alt="Hotel and restaurant workers"
+                class="category-image">
 
-            <div class="category-card">
-                <span>🏗️</span>
-                <h3>Construction</h3>
-                <p>Construction and labour jobs.</p>
-            </div>
-
-            <div class="category-card">
-                <span>⚡</span>
-                <h3>Electricians</h3>
-                <p>Electrical repair and maintenance.</p>
-            </div>
-
-            <div class="category-card">
-                <span>🚗</span>
-                <h3>Drivers</h3>
-                <p>Driving and transportation jobs.</p>
-            </div>
-
-            <div class="category-card">
-                <span>🛍️</span>
-                <h3>Shopping Workers</h3>
-                <p>Shopping mall and store jobs.</p>
-            </div>
-
+            <h3>Hotel Workers</h3>
+            <p>Find hotel and restaurant jobs.</p>
         </div>
 
-    </section>
+        <!-- House Workers -->
+        <div class="category-card">
+            <img
+                src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=600&q=85"
+                alt="House cleaning workers"
+                class="category-image">
 
+            <h3>House Workers</h3>
+            <p>Cleaning and household services.</p>
+        </div>
+
+        <!-- Construction -->
+        <div class="category-card">
+            <img
+                src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=600&q=85"
+                alt="Construction workers"
+                class="category-image">
+
+            <h3>Construction</h3>
+            <p>Construction and labour jobs.</p>
+        </div>
+
+        <!-- Electricians -->
+        <div class="category-card">
+            <img
+                src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=600&q=85"
+                alt="Electrician working"
+                class="category-image">
+
+            <h3>Electricians</h3>
+            <p>Electrical repair and maintenance.</p>
+        </div>
+
+        <!-- Drivers -->
+        <div class="category-card">
+            <img
+                src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=600&q=85"
+                alt="Professional driver"
+                class="category-image">
+
+            <h3>Drivers</h3>
+            <p>Driving and transportation jobs.</p>
+        </div>
+
+        <!-- Shopping Workers -->
+        <div class="category-card">
+            <img
+                src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=85"
+                alt="Retail shopping workplace"
+                class="category-image">
+
+            <h3>Shopping Workers</h3>
+            <p>Shopping mall and store jobs.</p>
+        </div>
+
+    </div>
+
+</section>
 
     <!-- How It Works -->
 
-    <section class="how-it-works" id="how-it-works">
+<section class="how-it-works" id="how-it-works">
 
-        <h2>How WorkConnect Works</h2>
+    <h2>How WorkConnect Works</h2>
 
-        <div class="steps-container">
+    <div class="steps-container">
 
-            <div class="step-card">
-                <h3>01. Register</h3>
-                <p>Create your account as a worker or employer.</p>
-            </div>
+        <!-- Step 1: Register -->
+        <div class="step-card">
 
-            <div class="step-card">
-                <h3>02. Find Opportunities</h3>
-                <p>Search jobs based on skills and location.</p>
-            </div>
+            <img
+                src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=85"
+                alt="Person creating an account"
+                class="step-image">
 
-            <div class="step-card">
-                <h3>03. Get Connected</h3>
-                <p>Apply for jobs and connect with employers.</p>
-            </div>
+            <h3>01. Register</h3>
+
+            <p>Create your account as a worker or employer.</p>
 
         </div>
 
-    </section>
+
+        <!-- Step 2: Find Opportunities -->
+        <div class="step-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=600&q=85"
+                alt="Person searching for job opportunities"
+                class="step-image">
+
+            <h3>02. Find Opportunities</h3>
+
+            <p>Search jobs based on skills and location.</p>
+
+        </div>
+
+
+        <!-- Step 3: Get Connected -->
+        <div class="step-card">
+
+            <img
+                src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=600&q=85"
+                alt="People connecting and working together"
+                class="step-image">
+
+            <h3>03. Get Connected</h3>
+
+            <p>Apply for jobs and connect with employers.</p>
+
+        </div>
+
+    </div>
+
+</section>
+
 
     <!-- About Section -->
 
